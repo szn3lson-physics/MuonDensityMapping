@@ -33,6 +33,12 @@
     //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_exp_distance_chi2.pdf";
     const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_gauss_distance_chi2.pdf";
 
+    //const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_series/series_1_2_3_4_5_7/coin_234f.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/900/bkg/54.00_metrow_gauss.txt";
+
+    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/residua_234.pdf";
+    //const char* OUTPUT_TEXT = "/home/kacper/MuonDensityMapping/bin/visualisation/output/residua_234.txt";
+
 void plot_discovery_sigma() {
     // --- Global Style Settings ---
     gStyle->SetOptStat(0);          

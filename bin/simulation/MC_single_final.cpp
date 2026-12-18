@@ -18,17 +18,19 @@
 namespace fs = std::filesystem;
 
 // ================= SIMULATION PARAMETERS =================
-const std::string IMAGE_PATH = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_data/converted_black_white_glory_hole.png"; 
+const std::string IMAGE_PATH = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_data/converted_black_white.png"; 
 
 // --- NOWA ŚCIEŻKA WYJŚCIOWA ---
 const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/";
-const std::string OUTPUT_FILE = OUTPUT_FOLDER + "MC_det_4_without_hole.txt";
+const std::string OUTPUT_FILE = OUTPUT_FOLDER + "det2.txt";
 
 const double PIXEL_SIZE = 0.13333;
 
+const double DETECTOR_X = 915,   DETECTOR_Y = 1116; //det_1
+
 //det_2
-const double DETECTOR_X = 916;
-const double DETECTOR_Y = 1163;
+//const double DETECTOR_X = 916;
+//const double DETECTOR_Y = 1163;
 
 //det_4
 //const double DETECTOR_X = 963.0;
@@ -48,8 +50,8 @@ const double ROCK_DENSITY = 2.65;
 // =======================================================
 // --- PARAMETRY CZYSTEGO, WIRTUALNEGO EKSPERYMENTU ---
 // =======================================================
-const double VIRTUAL_TIME_PER_ANGLE_MIN = 500.0; // 300 minut ekspozycji na każdy stopień
-const int VIRTUAL_TOTAL_EVENTS = 5000;        // Zakładana łączna liczba zrejestrowanych mionów
+const double VIRTUAL_TIME_PER_ANGLE_MIN = 550.0; // 300 minut ekspozycji na każdy stopień
+const int VIRTUAL_TOTAL_EVENTS = 10746;        // Zakładana łączna liczba zrejestrowanych mionów
 // =======================================================
 
 

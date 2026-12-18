@@ -29,17 +29,28 @@
     //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/900/bkg/60.00_metrow_exp.txt";
     //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/900/bkg/54.00_metrow_gauss.txt";
 
-    const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_1_with_hole.txt";
-    const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_2_with_hole.txt";
+    //const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_1_with_hole.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_2_with_hole.txt";
 
-    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_instant_distance_chi2.pdf";
+    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_instant_distance.pdf";
     //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_exp_distance_chi2.pdf";
     //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_gauss_distance_chi2.pdf";
     
-    const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/residua_detektor_1.pdf";
+    //const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_rot_series/coin_2.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/coin2.txt";
+
+
+    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/residua_coin_2.pdf";
     
     // Nowy plik wyjściowy dla danych resztkowych (sigm)
-    const char* OUTPUT_TEXT = "/home/kacper/MuonDensityMapping/bin/visualisation/output/residua_detektor_1.txt";
+    //const char* OUTPUT_TEXT = "/home/kacper/MuonDensityMapping/bin/visualisation/output/residua_900.txt";
+
+
+    const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_series/series_1_2_3_4_5_7/coin_234f.txt";
+    const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det234.txt";
+
+    const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/residua_234.pdf";
+    const char* OUTPUT_TEXT = "/home/kacper/MuonDensityMapping/bin/visualisation/output/residua_234.txt";
 
 void plot_discovery_sigma_save() {
     // --- Global Style Settings ---
@@ -50,7 +61,7 @@ void plot_discovery_sigma_save() {
     gStyle->SetPadTickY(1);
     gStyle->SetTextFont(132);
 
-    int bin_width_deg = 1;
+    int bin_width_deg = 5;
     int n_bins = 179 / bin_width_deg;
     double x_min = 1.0;
     double x_max = 180.0;
@@ -197,7 +208,10 @@ void plot_discovery_sigma_save() {
     pad1->Draw();
     pad1->cd();
 
-    h_dat->SetMaximum(h_dat->GetMaximum() * 1.5);
+    double max_y = TMath::Max(h_dat->GetMaximum(), h_bkg->GetMaximum());
+    if (max_y > 0) {
+        h_dat->SetMaximum(max_y * 1.5);
+    }
     h_dat->SetMinimum(0.0);
     h_dat->GetXaxis()->SetLabelSize(0); 
     h_dat->GetYaxis()->SetTitle("Muon Rate [Counts / Hour]");

@@ -15,15 +15,16 @@
 namespace fs = std::filesystem;
 
 // ================= SIMULATION PARAMETERS =================
-const std::string IMAGE_PATH = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_data/converted_black_white_glory_hole.png"; 
+const std::string IMAGE_PATH = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_data/converted_black_white.png"; 
 
 const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/";
-const std::string OUTPUT_FILE = OUTPUT_FOLDER + "det_4_with_hole.txt";
+const std::string OUTPUT_FILE = OUTPUT_FOLDER + "coin234.txt";
 
 const double PIXEL_SIZE = 0.13333;
 
-const double DETECTOR_X = 963.0;
-const double DETECTOR_Y = 1247.0;
+const double DETECTOR_X = 915,   DETECTOR_Y = 1116;
+
+//const double DETECTOR_X = 963.0, DETECTOR_Y = 1247.0;
 
 const double MAX_RADIUS_M = 48.0;   // R0 dla wygaszania
 const double VIEW_RADIUS_M = 100.0; // Maksymalny zasięg promieni
@@ -37,12 +38,12 @@ const double STEP_SIZE_M = 0.1;
 const double ROCK_DENSITY = 2.65; 
 
 // =======================================================
-const double VIRTUAL_TIME_PER_ANGLE_MIN = 500.0; 
-const int VIRTUAL_TOTAL_EVENTS = 10000;        
+const double VIRTUAL_TIME_PER_ANGLE_MIN = 550.0; 
+const int VIRTUAL_TOTAL_EVENTS = 16391;
 // =======================================================
 
 // 0 = Hard Cutoff, 1 = Exponential, 2 = Gaussian
-const int ATTENUATION_MODE = 0; 
+const int ATTENUATION_MODE = 2; 
 
 const int ASCII_BIN_SIZE = 5;  
 

@@ -1,0 +1,5 @@
+/home/kacper/MuonDensityMapping/build/CMakeFiles/DetectorApp.dir
+/home/kacper/MuonDensityMapping/build/CMakeFiles/edit_cache.dir
+/home/kacper/MuonDensityMapping/build/CMakeFiles/rebuild_cache.dir
+/home/kacper/MuonDensityMapping/build/CMakeFiles/DetectorApp_autogen_timestamp_deps.dir
+/home/kacper/MuonDensityMapping/build/CMakeFiles/DetectorApp_autogen.dir

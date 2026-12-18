@@ -1,0 +1,9 @@
+# ninja log v6
+3	501	1797294739420557092	DetectorApp_autogen/timestamp	d1efb4c175f61306
+3	501	1797294739420557092	DetectorApp_autogen/mocs_compilation.cpp	d1efb4c175f61306
+501	3520	1797294739432556858	CMakeFiles/DetectorApp.dir/DetectorApp_autogen/mocs_compilation.cpp.o	6be8935446f7fb2
+501	3343	1797294739432556858	CMakeFiles/DetectorApp.dir/src/main.cpp.o	54929991f1d5186d
+3	501	1797294739420557092	/home/kacper/MuonDensityMapping/build/DetectorApp_autogen/timestamp	d1efb4c175f61306
+3	501	1797294739420557092	/home/kacper/MuonDensityMapping/build/DetectorApp_autogen/mocs_compilation.cpp	d1efb4c175f61306
+501	4115	1797294739432556858	CMakeFiles/DetectorApp.dir/src/MainWindow.cpp.o	6551db0849647548
+4115	5650	1797294743048486208	DetectorApp	7ca2ed283d8c7c0a

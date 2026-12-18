@@ -16,11 +16,37 @@
 #include <TPad.h>
 #include <vector>
 
-    const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_1_with_hole.txt";
-    const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_1_without_hole.txt";
+    //const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_rot_series/series_900.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/900/bkg/48.00_metrow_hard.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/900/bkg/60.00_metrow_exp.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/900/bkg/54.00_metrow_gauss.txt";
 
-    const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/residua_detektor_1.pdf";
-    const char* OUTPUT_TEXT = "/home/kacper/MuonDensityMapping/bin/visualisation/output/residua_detektor_1.txt";
+    //const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_1_with_hole.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/det_2_with_hole.txt";
+
+    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_instant_distance.pdf";
+    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_exp_distance_chi2.pdf";
+    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/900_fit_gauss_distance_chi2.pdf";
+    
+    //const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_rot_series/coin_2.txt";
+    //const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/coin2.txt";
+
+
+    //const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/residua_coin_2.pdf";
+    
+    // Nowy plik wyjściowy dla danych resztkowych (sigm)
+    //const char* OUTPUT_TEXT = "/home/kacper/MuonDensityMapping/bin/visualisation/output/residua_900.txt";
+
+    const char* INPUT_FILE = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_series/series_1_2_3_4_5_7/coin_234f.txt";
+    const char* INPUT_BACKGROUND = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/MC_single/coin234.txt";
+
+    const char* OUTPUT_PLOT = "/home/kacper/MuonDensityMapping/figures/residua_234.pdf";
+    const char* OUTPUT_TEXT = "/home/kacper/MuonDensityMapping/bin/visualisation/output/residua_234.txt";
+
+    // Zakres osi Y dla wykresu sigmy (false = ręczny zakres poniżej, true = automatyczny)
+    bool AUTO_SIGMA_RANGE = true;
+    double SIGMA_Y_MIN = -5.0;
+    double SIGMA_Y_MAX = 5.0;
 
 void plot_discovery_sigma_save_other_data() {
     // --- Global Style Settings ---
@@ -32,8 +58,8 @@ void plot_discovery_sigma_save_other_data() {
     gStyle->SetTextFont(132);
 
     int bin_width_deg = 5;
-    int n_bins = 180 / bin_width_deg; // Poprawiono na 180, aby uwzględnić kąt 180 stopni
-    double x_min = 0.0;               // Zmieniono na 0, aby (180-0)/180 dawało równy 1 stopień szerokości
+    int n_bins = 179 / bin_width_deg;
+    double x_min = 1.0;               
     double x_max = 180.0;
 
     // --- Main Histograms ---
@@ -185,9 +211,29 @@ void plot_discovery_sigma_save_other_data() {
     pad1->Draw();
     pad1->cd();
 
-    // Zmienione ustawienia osi Y dla h_dat
-    h_dat->SetMaximum(7.3);
-    h_dat->SetMinimum(6.0);
+    // Dynamiczne ustawienia osi Y dla h_dat oraz h_bkg
+    double y_min = 0.0;
+    double y_max = 1.0;
+    bool first_bin = true;
+    for (int i = 1; i <= n_bins; ++i) {
+        if (sum_time_min[i - 1] > 0) {
+            double bin_min = TMath::Min(h_dat->GetBinContent(i), h_bkg->GetBinContent(i));
+            double bin_max = TMath::Max(h_dat->GetBinContent(i), h_bkg->GetBinContent(i));
+            if (first_bin) {
+                y_min = bin_min;
+                y_max = bin_max;
+                first_bin = false;
+            } else {
+                if (bin_min < y_min) y_min = bin_min;
+                if (bin_max > y_max) y_max = bin_max;
+            }
+        }
+    }
+    double y_margin = (y_max - y_min) * 0.1;
+    if (y_margin <= 0.0) y_margin = (y_max != 0.0) ? TMath::Abs(y_max) * 0.1 : 1.0;
+
+    h_dat->SetMaximum(y_max + y_margin);
+    h_dat->SetMinimum(y_min - y_margin);
     
     h_dat->GetXaxis()->SetLabelSize(0); 
     h_dat->GetYaxis()->SetTitle("Muon Rate [Counts / Hour]");
@@ -228,11 +274,16 @@ void plot_discovery_sigma_save_other_data() {
     h_sig->GetYaxis()->SetLabelSize(0.08);
     h_sig->GetYaxis()->SetNdivisions(505);
 
-    double limit = TMath::Max(TMath::Abs(h_sig->GetMaximum()), TMath::Abs(h_sig->GetMinimum())) * 1.3;
-    if (limit < 3.5) limit = 3.5; 
-    
-    h_sig->SetMaximum(limit);
-    h_sig->SetMinimum(-limit);
+    if (AUTO_SIGMA_RANGE) {
+        double limit = TMath::Max(TMath::Abs(h_sig->GetMaximum()), TMath::Abs(h_sig->GetMinimum())) * 1.3;
+        if (limit < 3.5) limit = 3.5; 
+        
+        h_sig->SetMaximum(limit);
+        h_sig->SetMinimum(-limit);
+    } else {
+        h_sig->SetMaximum(SIGMA_Y_MAX);
+        h_sig->SetMinimum(SIGMA_Y_MIN);
+    }
     h_sig->Draw("HIST");
 
     TLine *line0 = new TLine(x_min, 0, x_max, 0);

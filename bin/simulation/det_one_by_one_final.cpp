@@ -16,17 +16,17 @@
 #include "stb_image.h"
 
 // ================= PARAMETERS =================
-const std::string IMAGE_PATH = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_data/converted_black_white.png";
-const std::string DATA_PATH = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_rot_series/series_400.txt"; 
+const std::string IMAGE_PATH = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_input/converted_black_white.png";
+const std::string DATA_PATH = "/home/kacper/MuonDensityMapping/bin/data_analysis/output/selected_rot_series/series_1_2_3_4_5_6_7-1-113_4f.txt"; 
 
-//const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/distance_analysis/instant/";
-//const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/distance_analysis/exp/";
-const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/400/distance_analysis/instant/";
+//const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/series_1_2_3_4_5_6_7-1-113_4f/distance_analysis/exp";
+const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/series_1_2_3_4_5_6_7-1-113_4f/distance_analysis/gauss";
+//const std::string OUTPUT_FOLDER = "/home/kacper/MuonDensityMapping/bin/simulation/simulation_output/series_1_2_3_4_5_6_7-1-113_4f/distance_analysis/instant";
 const std::string OUTPUT_RESULTS = OUTPUT_FOLDER + "distance_one_by_one_analysis.txt";
 const std::string OUTPUT_BEST_BIN_ANALYSIS = OUTPUT_FOLDER + "best_radius_bin_analysis.txt";
 
 //variables
-const int ATTENUATION_MODE = 0;
+const int ATTENUATION_MODE = 2;
 const int COMPARE_BIN_SIZE = 5; 
 const double MIN_SCAN_RADIUS_M = 1.0;
 const double MAX_SCAN_RADIUS_M = 100.0;

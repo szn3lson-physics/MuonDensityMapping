@@ -197,7 +197,6 @@ TestResult evaluate_height(double current_height_m, const std::vector<int>& real
     }
     printf("\nRay-tracing finished.\n");
 
-    // POPRAWKA: Usunięcie wygładzania Bartletta (waga punktowa zrobiona już podczas rzucania promieni!)
     std::vector<double> expected_1deg(180, 0.0);
     for (int i = 0; i < 180; ++i) {
         // Sumujemy po prostu natężenie wpadające z przodu i z tyłu detektora

@@ -1,0 +1,2 @@
+set(__QT_DEPLOY_TARGET_DetectorApp_FILE /home/kacper/MuonDensityMapping/build/DetectorApp)
+set(__QT_DEPLOY_TARGET_DetectorApp_TYPE EXECUTABLE)
