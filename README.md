@@ -1,71 +1,108 @@
 <h1 align="center">MuonDensityMapping</h1>
 
-This project is part of thesis work "Investigation of muon tomography applications for imaging underground structures" done in University of Łódź by Kacper Dorszewski under supervision of prof. Tadeusz Wibig. The aim of the project is to adapt the CREDO-Maze software, which will process and visualise the obtained data, to the existing cosmic radiation measuring station system. The designed system enables imaging of internal rock mass structures. The idea is to analyse the directional absorption of secondary cosmic radiation muons. Field tests are currently being conducted in the Nagórzyckie Caves in Tomaszów Mazowiecki.
+This project was part of thesis work "Investigation of muon tomography applications for imaging underground structures" (<i>version only in polish</i>) done in University of Łódź by Kacper Dorszewski under supervision of prof. Tadeusz Wibig. The aim of the project was to adapt the CREDO-Maze software, which will process and visualise the obtained data, to the existing cosmic radiation measuring station system. The designed system enables imaging of internal rock mass structures by directional absorption of secondary cosmic radiation muons. Field tests had been conducted in the Nagórzyckie Caves in Tomaszów Mazowiecki. Work resulted in publication Wibig, T., Dorszewski, K., Karbowiak, M., & Radecki, Ł. (2026). <i>Muon Tomography of Subsurface Structures in the Nagórzyce Cave System.</i> Applied Sciences, 16(11), 5467. https://doi.org/10.3390/app16115467.
+
+<img width="1026" height="845" alt="applsci-16-05467 pdf" src="https://github.com/user-attachments/assets/7a063bc2-4d1f-4f93-988e-c1dd4648ad1d" />
 
 ## Short characteristis of the detector
-The muon detector is mounted horizontally and aligned along the North–South axis. It is only capable of detecting particles arriving horizontally. Because of the symmetry of the detector, it cannot distinguish whether a particle approached from direction φ or φ + 180°, so the azimuthal angle φ is restricted to the range: `0° ≤ φ ≤ 180°`.
-<p align="center"><img width="789" height="576" alt="detektor_bkgless" src="https://github.com/user-attachments/assets/2766f0b1-8309-4071-813a-fbea22dc62d2" /></p>
+<img align="right" width="50%" alt="detektor_bkgless" src="https://github.com/user-attachments/assets/2766f0b1-8309-4071-813a-fbea22dc62d2" />
 
-The black boxes on the end are the scintillation detectors - created thanks to another project done in University of Łódź "Kosmos Widziany z Łodzi" as part of collaboration "CREDO-Maze" - more can be read in [CREDO-Maze Cosmic Ray Mini-Array for Educational Purposes](https://www.mdpi.com/2073-8994/14/3/500).
+The muon detector is mounted horizontally and aligned along the North–South axis. It is only capable of detecting particles arriving horizontally. Because of the symmetry of the detector, it cannot distinguish whether a particle approached from direction φ or φ + 180°, so the azimuthal angle φ is restricted to the range: `0° ≤ φ ≤ 180°`. The black boxes on the end are the scintillation detectors - created thanks to another project done in University of Łódź "Kosmos Widziany z Łodzi" as part of collaboration "CREDO-Maze" - more can be read in Wibig, T., Karbowiak, M., Radecki, Ł., Dorszewski, K., Pabisiak, J., Siekierski, P., & Witaszczyk, B. (2026). <i>CREDO-Maze project: global network of small extensive air shower arrays.</i> The European Physical Journal C, 86, 234. https://doi.org/10.1140/epjc/s10052-026-15486-6
 
-# ROOT practical remarks of usage on Windows OS
+<br clear="right"/>
 
-If you encounter the following error when trying to run `thisroot.ps1` in PowerShell:
+# Theory 
+We use simple parametrisation, that describes the behaviour of attenuation of muons in soil, which is approximately exponential.
 
-```text
-C:\root\bin\thisroot.ps1 : File C:\root\bin\thisroot.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at 
-https:/[go.microsoft.com/fwlink/?LinkID=135170](https://go.microsoft.com/fwlink/?LinkID=135170).
-At line:1 char:1
-+ C:\root\bin\thisroot.ps1
-+ ~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
-    + FullyQualifiedErrorId : UnauthorizedAccess
-```
-To fix this, run the following command in your PowerShell to allow executing local scripts:
+$$
+\Phi(\rho) = N_1 \exp(-a\rho) + N_2 \exp(-b\rho)
+$$
 
-`Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+For geological measurements, it is useful to use column density, expressed as:
 
-And then proceed as usual - example:
-`C:\root\bin\thisroot.ps1`
-`root ROOT-Histograms\generate_all_histograms.C`
+$$
+\rho(L) \equiv \int_{L} \rho_{\text{rock}}(x, y, z) \, dL
+$$
 
-# 📊 2025 Summary & Results
+How to understand that simply. We assume that high-energy cosmic muons travel in straight lines (they are charged, so they don't really travel exactly straightly, but due to high energies = high velocity it's really good approximation). While empty cave chambers gives no resistance ($\rho \approx 0$), the surrounding sandstone ($\rho \approx 2.0\text{ g/cm}^3$) absorbs them.
 
-<p align="center"><img width="945" height="603" alt="Screenshot 2026-01-18 at 16-58-18 D _MuonDensityMapping_results_all_3  December 17 12_coin_34f_hist_9 pdf - hist_9 pdf" src="https://github.com/user-attachments/assets/22286cca-0a2b-4177-810c-262c7dbc6e4c" /></p>
+If the terrain around the Nagórzyce Caves were a completely flat, infinite slab of rock, any horizontally traveling muon would face an infinite thickness of sandstone and be completely blocked—meaning zero horizontal muons would ever reach the detector. The fact that horizontal muons *are* detected relies on irl topography (such as slopes, valleys, and cave entrances), where horizontal lines eventually exit the hillside into open air, making the rock thickness finite. Also the earth is not flat - so straight horizontal lines will sooner or later in curved planet leave from the surface.
 
-This section summarizes the muon flux measurements conducted throughout 2025. The following analysis is based on the cumulative dataset collected by pupilsof High School No. 1 in Tomaszów Mazowiecki.
+So how we fix that? To account for the finite thickness of the hill and limit the effective detection range, the muon flux model is multiplied by a truncation function $f_{\text{cut}}(r)$:
 
-The data visualized in the histogram represents the cumulative sum of all measurements collected throughout the research period. Each bin in the histogram represents an angular interval of 9 degrees, where the height of the bar indicates the number of particles detected from a specific direction. For instance, a prominent peak is observed in the 99–108° range, reaching approximately 365 counts.
+$$
+\Phi(\rho) = \left( N_1 e^{-a\rho} + N_2 e^{-b\rho} \right) \times f_{\text{cut}}(r)
+$$
 
-The 9-degree interval was not chosen without reason; the detector can measure angles with an accuracy of 3 degrees. The 9-degree interval is simply the sum of 3 consecutive measurement intervals. Rebinning aims to increase accuracy, which depends on the number of counts, as the error $\sqrt{N}$ is reduced. 
+Depending on how sharply (we want!) the flux to drop off with distance $r$ relative to the characteristic cutoff scale $r_{\text{cut}}$, two forms are used:
 
-From a statistical perspective, the mean value (Y) represents the average number of counts per bin. Given that particle detection follows a discrete distribution, the Poisson distribution was applied to analyze the data. The standard deviation (σ), derived as the square root of the mean, serves as a critical metric for distinguishing physical signals from background noise. In this analysis, 2σ threshold lines are utilized; these encompass approximately 95% of statistical fluctuations. Data points exceeding these boundaries are interpreted as significant signals, while values within the threshold are considered part of the statistical background noise.
+* **Exponential cutoff:**
+  $$f_{\text{cut}}(r) = \exp(-r / r_{\text{cut}})$$
+* **Gaussian cutoff:**
+  $$f_{\text{cut}}(r) = \exp\left(-(r / r_{\text{cut}})^2\right)$$
 
-The physical interpretation of the results are following:
-* Increased particle counts in the 27–54°, 99–108°, and 126–135° intervals suggest areas of lower material density, such as geological voids or cavities.
-* Significant drops in flux within the 72–81° and 117–126° ranges indicate higher matter density, likely due to the presence of metallic ores or dense rock formations that attenuate muon passage.
+...and then we can compare our guesses with chi-squared tests to evaluate, which truncation function is "the best" (plot-twist there is never perfect fit).
 
-It should be noted that the first (0–9°) and last (171–180°) bins show approximately 50% lower counts due to specific detector geometry and edge-case triggering. However a technical solution for this characteristic is already being implemented.
+# 📊 Data preparation
 
-Data collection will be still ongoing through 2026 till July. We belive that until this time we can achive at least 3σ in one direction, where is known that there is an empty space. This specific region corresponds to the entrance to the grottoes at 30-50 degrees from north (also visiable in the data set).
+## 2025
+
+How to use the software in steps. So we need to have just another data from detector `.log`.
+1. Read source `.log` file using `read.cpp`. As result you gonna have different files, with different coincidences (ie. coin_34f means the detection between 3rd and 4th detector, the f means false - physically impossible, but valid data due to detector's efficiency which is lower than 100%).
+2. Now you can plot first histogram with `his_all.c`.
+
+You can either do it just for one series or multiple one. In the each programme you will find START= END=, just numerise correctly the data, and then pick the right number (ie. just want data_1 -> START=1 END=1; want data 1,2,3 -> START=1 END=3). With histogram just look at and write the number of series ie. `datasets = {1,2,5,6}`.
+
+You can combine data using `add_to_all.cpp`, then if you have multiple `.log` files, you just get one to analyse. If you want specific rotations, use `3_single_rotation.cpp` - then you get as result a folder with separated data for each rotation. With `select_rotations.cpp` you can choose specific data rotation from specific data series. When you cleaned your data from specific (bad) rotations, you can do it also with specific data series with `select_data.cpp` - just select data to combine together (and don't include one, that you wanna exclude). If you wanna add to series just few rotations, from another serie then use `add_to_series.cpp`.
+   
+
+# 📊 Results
+
+This section summarizes the muon flux measurements conducted throughout 2025 and 2026. The following analysis is based on the cumulative dataset collected by pupilsof High School No. 1 in Tomaszów Mazowiecki.
+
+<img align="right" width="50%" alt="wykres_kolowy" src="https://github.com/user-attachments/assets/371a980b-0bd0-4933-bd8b-9af5ac2a76ec" />
+
+This overlay maps the measured horizontal muon flux directly onto the layout of the Nagórzyce Cave system within a 50 m probing radius, with the telescope positioned right at the center. The red bars show how intense the muon flux is from each direction, while the black circle labeled `Avg: 3.8` marks the overall mean count rate (in muons per hour) and acts as a visual baseline to spot directional excesses or deficits. To keep the graphic clean and easy to read, the absolute scale of the bars is omitted, focusing instead on the relative contrast between solid rock and underground voids.
+
+Looking around the dial, the data lines up well with the actual cave geometry, showing clear ~2$\sigma$ deviations from the baseline model. The biggest jump—an ~18% increase in muon flux—appears across the `120°–160°` sector, pointing straight toward the main cave entrance and the large southeastern chambers where the sandstone cover is much thinner. Similar >2$\sigma$ spikes in the `40°–45°`, `150°–155°`, and `160°–165°` bins confirm that the setup can pick up neighboring caverns. On the flip side, the flux drops off noticeably along the `0°–5°` and `175°–180°` directions due to thick, solid sandstone along the north–south axis, and dips again around `100°–105°`, where a known collapsed zone reinforced with a dense concrete escape shaft blocks more particles. Interestingly, there is also an unexpected muon excess in the `75°–80°` bin that does not match any known chambers on archival maps. Because the detector uses simple coincidence logic without Time-of-Flight (ToF) tracking, it cannot tell whether particles arrive from the front or the back—meaning this signal could point either to an unmapped rock irregularity at `75°–80°` or to an undocumented void directly behind the station at `255°–260°`.
+<br clear="right"/>
+
+<img align="left" width="50%" alt="wykres_histogramowy" src="https://github.com/user-attachments/assets/ce29daba-96db-4e5d-b6d7-e5117c5bc823" />
+
+While the polar overlay gives a quick visual map of the voids, this chart on the left lays the exact same directional data out flat (`0°` to `180°`) with hard numbers for a proper statistical comparison. In the top panel, the blue histogram shows the measured muon rate (counts per hour) against the red theoretical baseline derived from the Bugaev model and the known cave geometry. Peaks where blue rises above red indicate thinner rock or open chambers, while dips below red point to denser obstructions.
+
+The bottom panel converts those differences into standard deviations ($\sigma$) to separate real underground structures from random noise, with dashed lines marking the $\pm 2\sigma$ significance threshold. Any bin crossing those lines confirms the anomalies seen on the polar map—most notably the $>2\sigma$ excesses from known chambers and the entrance sector (`40°–45°`, `120°–125°`, `160°–165°`), the unexplained `75°–80°` spike, and the $-3\sigma$ drop at `100°–105°` caused by the reinforced concrete escape shaft.
+<br clear="right"/>
+
 
 ## Point Spread Function under development
-What also was done in 2025 was a creation of PSF map. To generate it `his2()` is used. The programme is taking an angle $θ$ from which particle came (obtained from data set) and apply a uncertenty $θ \pm α$. The $α$ angle is multiple of three. The best results for histograms we obtain from 9 degrees and it have to be tested in 2026 if for PSF it's gonna be the right fit.
 
-Firsty it was simulated for 5, 10 and 15 degrees to test how the program is working. The results are desplayed below.
+What also was done in 2025 was a creation of PSF map. To generate it `his2()` is used. In muon tomography, a **Point Spread Function (PSF)** map shows how the detector "smears" a point-like void across the image during reconstruction—giving a direct look at the setup's spatial resolution and geometric limitations.
+<img align="right" width="40%" alt="PSF" src="https://github.com/user-attachments/assets/0145ac87-1269-4139-9e8a-7077a660e32c" />
+The **red star** at `(0, 0)` marks the telescope's position inside the cave system, overlaid on the black outlines of the known Nagórzyce chambers, while the **yellow circle** (`r ≈ 70 m`) indicates the effective detection range set by the truncation radius ($r_{\text{cut}}$). Because a single detector only measures the incoming direction of a muon rather than the distance to a cavity along its path, any reconstructed signal stretches radially outward like a lighthouse beam. On top of that, since the coincidence setup lacks Time-of-Flight (ToF) tracking to tell front from back, every bright wedge on one side has an identical mirror image $180^\circ$ opposite it. The grayscale bar (`0.83 – 1.0`) shows the normalized reconstruction response: bright white sectors highlight directions with strong contrast from open chambers (like the large southeastern caverns), whereas dark wedges (such as the north–south axis along $X \approx 0$) correspond to solid sandstone where the signal drops off. Ultimately, the map illustrates a key trade-off of single-station muography: great angular resolution for pinpointing *which direction* a cavern lies in, but radial blurring along the line of sight without a second telescope to triangulate distance.
+<br clear="right"/>
 
-<p align="center"><img width="624" height="612" alt="Tekst akapitu" src="https://github.com/user-attachments/assets/7f3d84d6-f780-46b3-a7a0-81f0c72b06e6" /></p>
+In 2026 the PSF was used in order to simulate, if detector have enough precision to detect a void. This was done due to the results - to confront the simulation with findings.
 
-In the end PSF map was applyed to the real data set from 26.11.2025 and generated this:
+<p align="center"><img width="80%" alt="theory" src="https://github.com/user-attachments/assets/6a16b774-e0c3-4bb7-af3a-b286686654e8" /></p>
 
-<p align="center"><img width="624" height="612" alt="Screenshot 2026-01-18 at 17-01-15 D _MuonDensityMapping_results_26_11_PSF_4_5_degree pdf - PSF_4_5_degree-1 pdf" src="https://github.com/user-attachments/assets/60822f03-ba32-488e-b289-8f5209671273" /></p>
+To test whether the detector can actually resolve an unknown cavern, we first simulated the expected directional muon flux using our theoretical parameterization and the existing map of the grottoes. Next, we artificially carved a synthetic void into the 2D cave map, re-ran the simulation, and compared the two outputs—producing the difference map shown above. In the asymptotic limit of infinite measurement time (an ideal, noise-free scenario), the telescope clearly has enough angular resolution to make the hidden void stand out.
 
-For the folowing 2026 those actions are planned to do:
-* apply to the map four cardinal directions North (N), East (E), South (S), and West (W) in corispondance how detector is placed in reality (0 angle should be on north)
-* data normalisation to visually highlight directions where the sigma standard deviation is significant
-* perform a simulation of the superposition of two maps created as a result of measurements taken at two different locations - possibly as `his3()`
+In real-world measurements, however, limited statistics introduce Poisson noise that heavily blurs the picture. With only ~5,000 recorded coincidences in this phase of the study, statistical fluctuations reach roughly 8.5%, completely washing out the subtle signal of the synthetic void and making it indistinguishable from background noise - which is showed below.
+<p align="center"><img width="80%" alt="Tekst akapitu" src="https://github.com/user-attachments/assets/f3bc311a-a12d-4d40-b83d-ddc85362a3b6" /></p>
 
-Other tasks will be updated shortly after examination period.
+### Multi-Detector Triangulation & Void Localization
+
+<p align="center"><img width="942" height="300" alt="Untitled" src="https://github.com/user-attachments/assets/da7337dc-9e12-4ef9-98c9-8292f07d8e17" /></p>
+
+To overcome the radial blurring and $180^\circ$ directional ambiguity of a single station, we can combine measurements from multiple telescopes placed at different vantage points. As shown in the simulation above, **Telescope 1** at `(0, 0)` and **Telescope 2** at `(-10, -20)` each see the void as a smeared, symmetrical double-wedge along their respective lines of sight (within their ~50 m effective detection circles).
+
+However, when you multiply their normalized responses together (`T1 * T2` in the right panel), the ghost images and radial streaks cancel out, leaving a single bright spot right where the two beams intersect. Using just **two detectors** is already enough to triangulate the void's actual position and estimate its rough dimensions, while adding a **third telescope** from another angle nails down the exact geometry and eliminates any remaining shape distortion.
+
+<p align="center"><img width="80%" alt="PSF_hole" src="https://github.com/user-attachments/assets/0c6d379d-4a37-4680-ba1b-28e39ef7bae2" /></p>
+
+Just to show that two points might not be enough to determine the size of void - therefore sufficient are three of them - on which PSF I'm still working.
+
 
 ## 📂 Files Overview
 
@@ -90,7 +127,7 @@ Handles reading, processing, and filtering of `.log` files. Key functionalities 
 3. Compute angles with `time_to_angle`
 4. Save processed data to `angles_*.txt` and `coin_*.txt`
 
-## 📊 Histograms in ROOT
+## 📊 Histograms in ROOT (outdated)
 
 ### `his1()` – 1D Histogram
 
@@ -111,7 +148,7 @@ Each angle generates contributions in two directions: θ and θ + 180°, because
 * `his2()` – 2D angular PSF map showing spatial distribution of particle directions.
 
 
-# 📘 Artificial simulation of Horizontal Muons with Monte Carlo Approach
+# 📘 Artificial simulation of Horizontal Muons (outdated)
 
 This simulation reproduces the angular distribution of horizontal muons in an underground environment, specifically modeling an enhanced flux arriving from a nearby cavity located at an azimuth of 30∘–50∘. To achieve this, the system employs a Monte Carlo approach that generates one muon per hour, assigning each particle a zenith angle restricted to 85∘–95∘ to ensure a nearly horizontal trajectory. The azimuthal distribution uses a mixture model: while half the muons are distributed uniformly across the full 180∘ range, the other half are specifically sampled from the cave's coordinates to represent the reduced rock overburden.
 
@@ -125,40 +162,83 @@ Then this PSF map is created in order to test if visualisation is efficient for 
 
 <p align="center"><img width="624" height="612" alt="Screenshot 2026-01-18 at 17-03-00 D _MuonDensityMapping_results_PSF_test_PSF_test pdf - PSF_test pdf" src="https://github.com/user-attachments/assets/0c7633a2-4475-4bc3-9862-b46f6e2efcb1" /></p>
 
+# ROOT practical remarks of usage on Windows OS
 
-Bibliography:
-# Bibliography: Terrestrial and Underground Muon Measurements
+If you encounter the following error when trying to run `thisroot.ps1` in PowerShell:
 
-This list contains publications and research papers focused on muon flux measurements at ground level, underground locations, and applications in muon tomography (muography).
+```text
+C:\root\bin\thisroot.ps1 : File C:\root\bin\thisroot.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at 
+https:/[go.microsoft.com/fwlink/?LinkID=135170](https://go.microsoft.com/fwlink/?LinkID=135170).
+At line:1 char:1
++ C:\root\bin\thisroot.ps1
++ ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+```
+To fix this, run the following command in your PowerShell to allow executing local scripts:
 
-### Muon Tomography & Structural Imaging (Pyramids, Mines, Volcanoes)
-* **Borselli, D., et al. (2022).** *Three-dimensional muon imaging of cavities inside the Temperino mine (Italy)*. Scientific Reports, 12:22329. 
-  - *Focus: 3D reconstruction of underground mine cavities using the MIMA hodoscope.*
-* **Bross, A. D., et al. (2022).** *Tomographic Muon Imaging of the Great Pyramid of Giza*. Preprint arXiv:2202.08184.
-  - *Focus: Proposed mission to use large-scale muon telescopes for full tomographic mapping of Khufu's Pyramid.*
-* **ScanPyramids Collaboration (2017).** *Results of the analysis of the gas detectors*. Supplementary Materials for Nature findings.
-  - *Focus: Discovery of internal voids in the Great Pyramid using gaseous tracking detectors.*
+`Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
 
-### Ground-Level Flux & Momentum Spectrum Measurements
-* **Kremer, J., et al. (1999).** *Measurements of Ground-Level Muons at Two Geomagnetic Locations*. Physical Review Letters, Vol. 83, No. 21.
-  - *Focus: Precise measurements of muon spectra and charge ratios at different geomagnetic latitudes.*
-* **Pal, S., et al. (2012).** *Measurement of integrated flux of cosmic ray muons at sea level using the INO-ICAL prototype detector*. Journal of Cosmology and Astroparticle Physics, JCAP07(2012)033.
-  - *Focus: Integrated flux data collected using Resistive Plate Chambers (RPC) at sea level.*
-* **Mubashir, A., et al. (2023).** *Muon flux variations measured by low-cost portable cosmic ray detectors and their correlation with space weather activity*. Journal of Geophysical Research: Space Physics, 128.
-  - *Focus: Real-time monitoring of muon flux using portable detectors across different global coordinates.*
-* **Tanizaki, K. (2004).** *The Geomagnetic Latitude Effect on Atmospheric Muons at Ground Level Altitude*. Doctoral Thesis, Kobe University.
-  - *Focus: Extensive study on how geomagnetic location affects muon intensity at the Earth's surface.*
+And then proceed as usual - example:
+`C:\root\bin\thisroot.ps1`
+`root ROOT-Histograms\generate_all_histograms.C`
 
-### Atmospheric & Geomagnetic Studies
-* **Bhattacharyya, D. P. (1970).** *The Dependence of Muon Intensity on the Geomagnetic Latitude*. Z. Physik 234, 17-22.
-  - *Focus: Vertical momentum spectrum determined by counter-controlled neon hodoscope.*
-* **Karmakar, N. L., Paul, A., & Chaudhuri, N. (1973).** *Measurements of Absolute Intensities of Cosmic-Ray Muons in the Vertical and Greatly Inclined Directions at Geomagnetic Latitudes 16 °N*. Il Nuovo Cimento Vol. 17 B, N. 1.
-  - *Focus: Absolute integral intensities for vertical and highly inclined muon paths.*
-* **Maghrabi, A. H., Alzahrani, S. A., & Alruhaili, A. S. (2023).** *The Role of Atmospheric Pressure, Temperature, and Humidity on Cosmic Ray Muons at a Low Latitude Station*. International Journal of Astronomy and Astrophysics, 13, 236-258.
-  - *Focus: Environmental factors affecting cosmic ray detection at ground level.*
+or be normal, use Penguin :)
 
-### Underground Measurements & Neutrino Backgrounds
-* **Wolfendale, A. W., & Young, E. C. M. (1970).** *Cosmic Ray Muon Neutrino Intensities Below 1 GeV*. 
-  - *Focus: Analysis of stopping muons deep underground related to neutrino interactions (Case-Wits Experiment).*
+# Bibliography
 
+### Subsurface Muon Tomography (Caves, Tunnels & Fractured Zones)
+* **Balázs, L., Hamar, G., Csicsek, Á., et al. (2025).** *Detection of fractured zones, faults, and cavities by high resolution muon tomography in the Buda Hills*. Scientific Reports, 15, 17514. DOI: `10.1038/s41598-025-02510-0`
+  - *Focus: High-resolution underground muon tomography for mapping geological faults and karstic cavities.*
+* **Surányi, G., et al. (2025).** *Underground muography measurements by the HUN-REN Wigner Research Centre for Physics*. Journal of Applied Physics, 138, 064903. DOI: `10.1063/5.0273449`
+  - *Focus: Experimental methodologies and field results of subsurface muographic surveys.*
+* **Balázs, L., et al. (2023).** *3-D muographic inversion in the exploration of cavities and low-density fractured zones*. Geophysical Journal International, 236, 700–710. DOI: `10.1093/gji/ggad428`
+  - *Focus: 3D tomographic reconstruction algorithms for identifying underground voids and density anomalies.*
+* **Han, R., et al. (2020).** *Cosmic muon flux measurement and tunnel overburden structure imaging*. Journal of Instrumentation, 15, P06019. DOI: `10.1088/1748-0221/15/06/P06019`
+  - *Focus: Attenuation-based imaging of rock overburden structures above underground tunnels.*
+* **George, E. P. (1955).** *Cosmic rays measure overburden of tunnel*. Commonwealth Engineer, 455–457.
+  - *Focus: Pioneering application of cosmic-ray muon attenuation to determine rock overburden thickness.*
 
+### Site-Specific Speleology & Geological Context (Nagórzyce Caves)
+* **Szelerewicz, M., & Urban, J. (2004).** *Groty Nagórzyckie* [Nagórzyce Caves]. Jaskinie, 37(4), 18–20.
+  - *Focus: Speleological documentation, spatial layout, and archival mapping of the Nagórzyce subterranean sandstone workings.*
+* **Di Giuseppe, D., et al. (2016).** *Relationship between particle density and soil bulk chemical composition*. Geoderma, 274, 28–41. DOI: `10.1016/j.geoderma.2016.03.023`
+  - *Focus: Estimating bulk geological material density required for accurate muon attenuation modeling.*
+
+### Archaeological & Volcanic Muography
+* **Procureur, S., et al. (2023).** *Precise characterization of a corridor-shaped structure in Khufu’s Pyramid by observation of cosmic-ray muons*. Nature Communications, 14. DOI: `10.1038/s41467-023-36351-0`
+  - *Focus: High-precision muographic localization and dimensional analysis of the North Face Corridor in the Great Pyramid.*
+* **Morishima, K., et al. (2017).** *Discovery of a big void in Khufu’s Pyramid by observation of cosmic-ray muons*. Nature, 552, 386–390. DOI: `10.1038/nature24647`
+  - *Focus: Detection of large internal structural cavities inside Khufu's Pyramid using cosmic-ray muon radiography.*
+* **Alvarez, L. W., et al. (1970).** *Search for Hidden Chambers in the Pyramids*. Science, 167(3919), 832–839.
+  - *Focus: Foundational archaeological muon tomography experiment conducted in Chephren's Pyramid.*
+* **Tioukov, V., Alexandrov, A., Bozza, C., et al. (2019).** *First muography of Stromboli volcano*. Scientific Reports, 9. DOI: `10.1038/s41598-019-43131-8`
+  - *Focus: Internal density imaging of volcanic edifices using nuclear emulsion detectors.*
+* **Marteau, J., et al. (2017).** *DIAPHANE: muon tomography applied to volcanoes, civil engineering, archaeology*. Journal of Instrumentation, 12, C02008. DOI: `10.1088/1748-0221/12/02/C02008`
+  - *Focus: Cross-disciplinary deployment of portable muon telescopes in geophysics and structural imaging.*
+* **Tanaka, H. K. M. (2016).** *Instant snapshot of the internal structure of Unzen lava dome, Japan with airborne muography*. Scientific Reports, 6, 39741. DOI: `10.1038/srep39741`
+  - *Focus: Rapid density profiling of shallow geological structures.*
+* **Ambrosino, F., Anastasio, A., et al. (2015).** *The MU-RAY project: detector technology and first results*. Journal of Instrumentation, 10, C08025. DOI: `10.1088/1748-0221/10/08/C08025`
+  - *Focus: Scintillator-based muon telescope design for field radiography.*
+* **Tanaka, H., Kusagaya, T., & Shinohara, H. (2014).** *Radiographic visualization of magma dynamics in an erupting volcano*. Nature Communications, 5, 3381. DOI: `10.1038/ncomms4381`
+  - *Focus: Tracking temporal density variations using directional muon flux measurements.*
+* **Gibert, D., Beauducel, F., Déclais, Y., et al. (2010).** *Muon tomography: Plans for observations in the Lesser Antilles*. Earth, Planets and Space, 62, 153–165. DOI: `10.5047/eps.2009.07.003`
+  - *Focus: Feasibility and geometric modeling for geological muon radiography.*
+* **Tanaka, H. K., et al. (2007).** *High resolution imaging in the inhomogeneous crust with cosmic-ray muon radiography: The density structure below the volcanic crater floor of Mt. Asama, Japan*. Earth and Planetary Science Letters, 263, 104–113. DOI: `10.1016/j.epsl.2007.09.001`
+  - *Focus: Resolving shallow subsurface density heterogeneities.*
+
+### Detector Systems & Compact Scintillation Arrays (CREDO-Maze)
+* **Wibig, T., et al. (2026).** *CREDO-Maze project: global network of small extensive air shower arrays*. The European Physical Journal C, 86, 234. DOI: `10.1140/epjc/s10052-026-15486-6`
+  - *Focus: Architecture, coincidence logic, and performance of compact plastic scintillation detector stations.*
+* **Wibig, T., & Karbowiak, M. (2022).** *CREDO-Maze Cosmic Ray Mini-Array for Educational Purposes*. Symmetry, 14. DOI: `10.3390/sym14030500`
+  - *Focus: Low-cost, modular scintillation detector hardware repurposed for cosmic-ray and muon flux measurements.*
+
+### Atmospheric & Underground Muon Flux Modeling
+* **Su, N., et al. (2021).** *A Comparison of Muon Flux Models at Sea Level for Muon Imaging and Low Background Experiments*. Frontiers in Energy Research, 9, 750159. DOI: `10.3389/fenrg.2021.750159`
+  - *Focus: Benchmarking analytical and Monte Carlo open-sky muon flux models for muography simulations.*
+* **Bugaev, E. V., et al. (1998).** *Atmospheric muon flux at sea level, underground, and underwater*. Physical Review D, 58(5), 054001. DOI: `10.1103/PhysRevD.58.054001`
+  - *Focus: Theoretical parameterization of muon energy spectra and attenuation through rock and water.*
+* **Gaisser, T. K., Engel, R., & Resconi, E. (2016).** *Cosmic Rays and Particle Physics* (2nd ed.). Cambridge University Press. DOI: `10.1017/CBO9781139192194`
+  - *Focus: Standard reference on atmospheric lepton production, zenith angle distributions, and energy loss in matter.*
+* **Navas, S., et al. (Particle Data Group) (2024).** *Review of Particle Physics*. Physical Review D, 110, 030001. DOI: `10.1103/PhysRevD.110.030001`
+  - *Focus: Reference data on muon properties, stopping power ($dE/dx$), and cosmic-ray sea-level flux parameters.*
